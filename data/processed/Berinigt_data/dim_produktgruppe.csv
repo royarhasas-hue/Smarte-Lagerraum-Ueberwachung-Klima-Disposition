@@ -1,0 +1,7 @@
+﻿produktgruppe_key;produktgruppe_name;temp_min_c;temp_max_c;feuchte_min_pct;feuchte_max_pct;toleranz_temp_c;toleranz_feuchte_pct;quelle
+1;Elektronik und Bauteile;15;25;30;60;3;5;Platzhalter-Annahme, fachlich pruefen
+2;Papier und Verpackung;18;24;40;55;2;5;Platzhalter-Annahme, fachlich pruefen
+3;Lebensmittel trocken;10;20;30;60;3;5;Platzhalter-Annahme, fachlich pruefen
+4;Textilien;15;25;40;60;3;5;Platzhalter-Annahme, fachlich pruefen
+5;Holz und Holzprodukte;15;25;45;65;3;5;Platzhalter-Annahme, fachlich pruefen
+6;Metall- und Maschinenteile;10;30;20;50;3;5;Platzhalter-Annahme, fachlich pruefen

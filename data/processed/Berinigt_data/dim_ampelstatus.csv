@@ -1,0 +1,5 @@
+﻿ampel_key;ampel_status;farbe_hex;bedeutung;sortierung
+1;Gruen;#2E7D32;Messwert innerhalb des Soll-Bereichs;1
+2;Gelb;#F9A825;Messwert ausserhalb Soll, innerhalb Toleranz;2
+3;Rot;#C62828;Messwert ausserhalb der Toleranz;3
+4;Ausfall;#9E9E9E;Kein Messwert (Sensorausfall);4
