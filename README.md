@@ -2,7 +2,6 @@
 
 **IoT-basiertes Projekt zur Überwachung des Lagerraumklimas mit Power BI und explorativer Datenanalyse (EDA) sowie datenbasierten Empfehlungen zur Unterstützung von Lüftungs- und Heizungsentscheidungen.**
 
-**Projektteam:** Angela · Alex · Royar  
 **Projektstatus:** In Entwicklung
 
 ---
