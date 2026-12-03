@@ -273,10 +273,9 @@ Das Dashboard ist in drei Analysebereiche gegliedert:
 - Darstellung der erfassten Stunden mit Sensorausfällen.
 - Kennzahlen zum Umfang und zur Qualität der Daten.
 
-## 11. Projektteam
 
-| Angela | Alex | Royar |
-|:---|:---|:---|
+
+
 
 ## 12. Projektorganisation und Meilensteine
 
