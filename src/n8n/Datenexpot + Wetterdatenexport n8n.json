@@ -1,0 +1,673 @@
+{
+  "name": "Datenexpot + Wetterdatenexport",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        576
+      ],
+      "id": "cd8c3aa1-384d-40bd-bcfb-b4074d954ae3",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/Lagerraum_Messwerte.csv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "71b13c01-2572-4476-8bd6-990d212307d9",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "url": "https://archive-api.open-meteo.com/v1/archive",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "latitude",
+              "value": "50.6817"
+            },
+            {
+              "name": "longitude",
+              "value": "10.9402"
+            },
+            {
+              "name": "start_date",
+              "value": "2026-03-18"
+            },
+            {
+              "name": "end_date",
+              "value": "2026-11-24"
+            },
+            {
+              "name": "hourly",
+              "value": "temperature_2m,relative_humidity_2m,surface_pressure"
+            },
+            {
+              "name": "timezone",
+              "value": "GMT"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        192
+      ],
+      "id": "7dd0b3f2-b37a-46d5-9a22-e05cd0316262",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Das Ergebnis des HTTP-Request-Nodes lesen (ein Item mit dem Block \"hourly\")\nconst hourly = $input.first().json.hourly;\n\n// Liste der Zeitpunkte, z. B. \"2026-03-18T00:00\"\nconst zeiten = hourly.time;\n\n// Hier sammeln wir die fertigen Zeilen\nconst zeilen = [];\n\n// Schleife: für jeden Zeitpunkt (Position i) eine Zeile bauen\nfor (let i = 0; i < zeiten.length; i++) {\n  zeilen.push({\n    json: {\n      // \"T\" durch Leerzeichen ersetzen und Sekunden anhängen -> \"2026-03-18 00:00:00\" (UTC)\n      zeitpunkt: zeiten[i].replace('T', ' ') + ':00',\n      // Wert an der gleichen Position i aus jeder Messliste\n      aussentemperatur: hourly.temperature_2m[i],\n      aussenfeuchte: hourly.relative_humidity_2m[i],\n      luftdruck: hourly.surface_pressure[i]\n    }\n  });\n}\n\n// Zeilen an den nächsten Node weitergeben\nreturn zeilen;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        192
+      ],
+      "id": "26a049a7-d73f-477b-8cd9-27a661f3dcf4",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "options": {
+          "delimiter": ";",
+          "fileName": "dim_wetter.csv",
+          "headerRow": true
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        192
+      ],
+      "id": "addeaf57-2048-4b11-8f2c-198e30dc808f",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Hier sammeln wir die fertigen Zeilen\nconst zeilen = [];\n\n// Schleife ueber die Lagerraeume 1 bis 4\nfor (let nummer = 1; nummer <= 4; nummer++) {\n  // Gemeinsamer Teil der Sensor-ID, z. B. ..._001\n  const sensorBasis = 'sensor.temperatur_und_feuchtigkeitssensor_00' + nummer;\n  zeilen.push({\n    json: {\n      lagerraum_key: nummer,\n      lagerraum_name: 'Lagerraum ' + nummer,\n      sensor_id_temperatur: sensorBasis + '_temperature',\n      sensor_id_luftfeuchte: sensorBasis + '_humidity'\n    }\n  });\n}\n\n// Zeilen an den naechsten Node weitergeben\nreturn zeilen;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        384
+      ],
+      "id": "ad11a325-af95-478d-ae87-4520604176c1",
+      "name": "Code dim_lagerraum"
+    },
+    {
+      "parameters": {
+        "options": {
+          "delimiter": ";",
+          "fileName": "dim_lagerraum.csv",
+          "headerRow": true
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        384
+      ],
+      "id": "567bccd1-bc77-4ef5-b3e6-98b857e6d095",
+      "name": "Convert dim_lagerraum"
+    },
+    {
+      "parameters": {
+        "name": "dim_lagerraum.csv",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "PLATZHALTER_FOLDERID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        672,
+        384
+      ],
+      "id": "73b1c465-aed1-4597-8fd7-ef655acec948",
+      "name": "Upload dim_lagerraum",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "PLATZHALTER_CREDENTIAL_ID",
+          "name": "PLATZHALTER_CREDENTIAL_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ACHTUNG: Platzhalter-Annahmen (typische Richtwerte), fachlich pruefen!\n// Reihenfolge: key, name, temp_min, temp_max, feuchte_min, feuchte_max, tol_temp, tol_feuchte\nconst gruppen = [\n  [1, 'Elektronik und Bauteile', 15, 25, 30, 60, 3, 5],\n  [2, 'Papier und Verpackung', 18, 24, 40, 55, 2, 5],\n  [3, 'Lebensmittel trocken', 10, 20, 30, 60, 3, 5],\n  [4, 'Textilien', 15, 25, 40, 60, 3, 5],\n  [5, 'Holz und Holzprodukte', 15, 25, 45, 65, 3, 5],\n  [6, 'Metall- und Maschinenteile', 10, 30, 20, 50, 3, 5]\n];\n\n// Hier sammeln wir die fertigen Zeilen\nconst zeilen = [];\n\n// Schleife: aus jeder Liste eine Zeile mit Spaltennamen bauen\nfor (const g of gruppen) {\n  zeilen.push({\n    json: {\n      produktgruppe_key: g[0],\n      produktgruppe_name: g[1],\n      temp_min_c: g[2],\n      temp_max_c: g[3],\n      feuchte_min_pct: g[4],\n      feuchte_max_pct: g[5],\n      toleranz_temp_c: g[6],\n      toleranz_feuchte_pct: g[7],\n      quelle: 'Platzhalter-Annahme, fachlich pruefen'\n    }\n  });\n}\n\nreturn zeilen;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        576
+      ],
+      "id": "43f1f149-96c0-41fd-b6d9-cacef9c25a8a",
+      "name": "Code dim_produktgruppe"
+    },
+    {
+      "parameters": {
+        "options": {
+          "delimiter": ";",
+          "fileName": "dim_produktgruppe.csv",
+          "headerRow": true
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        576
+      ],
+      "id": "d31666e3-991e-43ec-af9b-3eccffcb9cc0",
+      "name": "Convert dim_produktgruppe"
+    },
+    {
+      "parameters": {
+        "name": "dim_produktgruppe.csv",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "PLATZHALTER_FOLDERID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        672,
+        576
+      ],
+      "id": "aeff4826-d4bf-41ad-9185-04407c1462b1",
+      "name": "Upload dim_produktgruppe",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "PLATZHALTER_CREDENTIAL_ID",
+          "name": "PLATZHALTER_CREDENTIAL_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Namen selbst festlegen (unabhaengig von Spracheinstellung)\nconst wochentage = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];\nconst monatsnamen = ['Januar', 'Februar', 'Maerz', 'April', 'Mai', 'Juni', 'Juli',\n                     'August', 'September', 'Oktober', 'November', 'Dezember'];\n\n// Monat -> Jahreszeit (meteorologische Einteilung)\nfunction jahreszeit(monat) {\n  if (monat >= 3 && monat <= 5) return 'Fruehling';\n  if (monat >= 6 && monat <= 8) return 'Sommer';\n  if (monat >= 9 && monat <= 11) return 'Herbst';\n  return 'Winter';\n}\n\n// Kalenderwoche nach ISO (Woche mit Donnerstag bestimmt das Jahr)\nfunction kalenderwoche(datum) {\n  const d = new Date(Date.UTC(datum.getUTCFullYear(), datum.getUTCMonth(), datum.getUTCDate()));\n  const tagNr = d.getUTCDay() || 7;            // Sonntag (0) wird 7\n  d.setUTCDate(d.getUTCDate() + 4 - tagNr);    // auf den Donnerstag der Woche springen\n  const jahresStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));\n  return Math.ceil(((d - jahresStart) / 86400000 + 1) / 7);\n}\n\n// Start- und Enddatum (UTC, damit keine Zeitumstellung stoert); Monat 2 = Maerz, 10 = November\nconst start = Date.UTC(2026, 2, 18);\nconst ende = Date.UTC(2026, 10, 24);\nconst einTag = 86400000;   // Millisekunden pro Tag\n\nconst zeilen = [];\n\n// Schleife ueber jeden Tag vom Start bis zum Ende\nfor (let t = start; t <= ende; t += einTag) {\n  const datum = new Date(t);\n  const monat = datum.getUTCMonth() + 1;\n  const wochentagNr = datum.getUTCDay() || 7;   // Montag = 1 ... Sonntag = 7\n  zeilen.push({\n    json: {\n      datum_key: datum.toISOString().slice(0, 10),   // JJJJ-MM-TT\n      jahr: datum.getUTCFullYear(),\n      monat_nr: monat,\n      monat_name: monatsnamen[monat - 1],\n      tag: datum.getUTCDate(),\n      kalenderwoche: kalenderwoche(datum),\n      wochentag_nr: wochentagNr,\n      wochentag_name: wochentage[wochentagNr - 1],\n      ist_wochenende: wochentagNr >= 6,\n      jahreszeit: jahreszeit(monat)\n    }\n  });\n}\n\nreturn zeilen;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        768
+      ],
+      "id": "b9cdea70-4874-48c4-8c1f-23fe8e1b57d1",
+      "name": "Code dim_datum"
+    },
+    {
+      "parameters": {
+        "options": {
+          "delimiter": ";",
+          "fileName": "dim_datum.csv",
+          "headerRow": true
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        768
+      ],
+      "id": "a59106e0-c709-475a-aae6-9b5f4d117d0c",
+      "name": "Convert dim_datum"
+    },
+    {
+      "parameters": {
+        "name": "dim_datum.csv",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "PLATZHALTER_FOLDERID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        672,
+        768
+      ],
+      "id": "97e95faa-8468-46ff-8ac3-ade8c9232e4f",
+      "name": "Upload dim_datum",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "PLATZHALTER_CREDENTIAL_ID",
+          "name": "PLATZHALTER_CREDENTIAL_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ANNAHME Schichtmodell: Frueh 06-13 | Spaet 14-21 | Nacht 22-05 Uhr\nconst zeilen = [];\n\n// Schleife ueber die Stunden 0 bis 23\nfor (let stunde = 0; stunde < 24; stunde++) {\n  let schicht = 'Nacht';\n  let schichtNr = 3;\n  if (stunde >= 6 && stunde < 14) {\n    schicht = 'Frueh';\n    schichtNr = 1;\n  } else if (stunde >= 14 && stunde < 22) {\n    schicht = 'Spaet';\n    schichtNr = 2;\n  }\n  zeilen.push({\n    json: {\n      stunde_key: stunde,\n      uhrzeit: String(stunde).padStart(2, '0') + ':00',   // 7 -> 07:00\n      schicht: schicht,\n      schicht_nr: schichtNr\n    }\n  });\n}\n\nreturn zeilen;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        960
+      ],
+      "id": "e0551d53-c67a-47bc-805f-cf7f512a23ec",
+      "name": "Code dim_zeit"
+    },
+    {
+      "parameters": {
+        "options": {
+          "delimiter": ";",
+          "fileName": "dim_zeit.csv",
+          "headerRow": true
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        960
+      ],
+      "id": "232257e6-607d-4d6d-b36e-ec1302bc8cb3",
+      "name": "Convert dim_zeit"
+    },
+    {
+      "parameters": {
+        "name": "dim_zeit.csv",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "PLATZHALTER_FOLDERID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        672,
+        960
+      ],
+      "id": "15c16c4f-30b1-4482-ad0d-c2ab059e74ac",
+      "name": "Upload dim_zeit",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "PLATZHALTER_CREDENTIAL_ID",
+          "name": "PLATZHALTER_CREDENTIAL_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ampel-Stufen mit Hex-Farbe fuer Power BI\nconst stufen = [\n  [1, 'Gruen', '#2E7D32', 'Messwert innerhalb des Soll-Bereichs'],\n  [2, 'Gelb', '#F9A825', 'Messwert ausserhalb Soll, innerhalb Toleranz'],\n  [3, 'Rot', '#C62828', 'Messwert ausserhalb der Toleranz'],\n  [4, 'Ausfall', '#9E9E9E', 'Kein Messwert (Sensorausfall)']\n];\n\nconst zeilen = [];\n\n// Schleife: aus jeder Liste eine Zeile bauen\nfor (const s of stufen) {\n  zeilen.push({\n    json: {\n      ampel_key: s[0],\n      ampel_status: s[1],\n      farbe_hex: s[2],\n      bedeutung: s[3],\n      sortierung: s[0]\n    }\n  });\n}\n\nreturn zeilen;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        1152
+      ],
+      "id": "86020c95-612c-429f-872a-18493f86a611",
+      "name": "Code dim_ampelstatus"
+    },
+    {
+      "parameters": {
+        "options": {
+          "delimiter": ";",
+          "fileName": "dim_ampelstatus.csv",
+          "headerRow": true
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        1152
+      ],
+      "id": "826416d8-dec2-45cf-b3f2-9d40eacfe384",
+      "name": "Convert dim_ampelstatus"
+    },
+    {
+      "parameters": {
+        "name": "dim_ampelstatus.csv",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "PLATZHALTER_FOLDERID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        672,
+        1152
+      ],
+      "id": "66a7dd86-d03e-4e9d-827e-eb657ab60b92",
+      "name": "Upload dim_ampelstatus",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "PLATZHALTER_CREDENTIAL_ID",
+          "name": "PLATZHALTER_CREDENTIAL_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "dim_wetter.csv",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "PLATZHALTER_FOLDERID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        896,
+        192
+      ],
+      "id": "b51cd2da-5e6b-4a9a-9a5c-5e6dd872f051",
+      "name": "Upload Wetterdaten",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "PLATZHALTER_CREDENTIAL_ID",
+          "name": "PLATZHALTER_CREDENTIAL_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "Fact_Lagerraum_Messwerte.csv",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "PLATZHALTER_FOLDERID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "8b913155-033e-4708-a23a-04e2f0531f1f",
+      "name": "Upload Messwerte",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "PLATZHALTER_CREDENTIAL_ID",
+          "name": "PLATZHALTER_CREDENTIAL_NAME"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Upload Messwerte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code dim_lagerraum",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code dim_produktgruppe",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code dim_datum",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code dim_zeit",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code dim_ampelstatus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Upload Wetterdaten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code dim_lagerraum": {
+      "main": [
+        [
+          {
+            "node": "Convert dim_lagerraum",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert dim_lagerraum": {
+      "main": [
+        [
+          {
+            "node": "Upload dim_lagerraum",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code dim_produktgruppe": {
+      "main": [
+        [
+          {
+            "node": "Convert dim_produktgruppe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert dim_produktgruppe": {
+      "main": [
+        [
+          {
+            "node": "Upload dim_produktgruppe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code dim_datum": {
+      "main": [
+        [
+          {
+            "node": "Convert dim_datum",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert dim_datum": {
+      "main": [
+        [
+          {
+            "node": "Upload dim_datum",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code dim_zeit": {
+      "main": [
+        [
+          {
+            "node": "Convert dim_zeit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert dim_zeit": {
+      "main": [
+        [
+          {
+            "node": "Upload dim_zeit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code dim_ampelstatus": {
+      "main": [
+        [
+          {
+            "node": "Convert dim_ampelstatus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert dim_ampelstatus": {
+      "main": [
+        [
+          {
+            "node": "Upload dim_ampelstatus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "02434077-c0c1-4bb0-891e-54d51009311f",
+  "meta": {
+    "instanceId": "PLATZHALTER_INSTANCE_ID"
+  },
+  "nodeGroups": [],
+  "id": "PLATZHALTER_WORKFLOW_ID",
+  "tags": []
+}
