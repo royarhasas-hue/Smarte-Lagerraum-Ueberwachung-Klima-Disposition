@@ -495,13 +495,4 @@ Die Measures `Kosten für Heizung (€)` und `Kosten für Kühlung (€)` ordnen
 ### Bezeichnung Tageskosten
 `Tageskosten(€)` berechnet mit `AVERAGEX` den durchschnittlichen Tageswert im aktuellen Kontext. Der Name ist daher als durchschnittliche Tageskosten zu verstehen.
 
-## Qualitätsprüfung vor Veröffentlichung
-- Prüfen, ob alle Tabellen- und Spaltennamen im Datenmodell exakt übereinstimmen.
-- Beziehungen zwischen `Fact_Energie`, `Fact_messwerte_bereinigt` und den Dimensionstabellen testen.
-- Prüfen, ob die Datumstabelle lückenlos ist und als Datumstabelle markiert wurde.
-- Measures mit einzelnen Lagerräumen, mehreren Monaten und unterschiedlichen Zeitfiltern testen.
-- Bei fehlenden oder ungültigen Sensorwerten kontrollieren, ob `BLANK()` statt irreführender Werte angezeigt wird.
-- Schwellenwerte (15 °C, 17 °C, 20 °C, 22 °C, 24 °C, 25 °C, 26 °C sowie die Feuchtegrenzen) fachlich an die gelagerten Produkte und betrieblichen Anforderungen anpassen.
 
-## Hinweis zur Version
-Diese Dokumentation beschreibt die bereitgestellte Fassung der DAX-Measures. Vor der produktiven Nutzung sollten Formeln mit den tatsächlichen Beziehungen, Datentypen und Schlüsseldefinitionen des Power-BI-Modells validiert werden.
