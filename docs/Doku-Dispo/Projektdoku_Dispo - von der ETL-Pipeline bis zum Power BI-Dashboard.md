@@ -2,9 +2,9 @@
 
 ## Phase 1: Automatisierte Datenbereinigung & Transformation (Python ETL)
 
-* **Konsolidierung der Faktentabellen (Single Fact Table):** In den Rohdaten lagen die Sensormesswerte ursprünglich in getrennten Einzeldateien vor. Im Rahmen der ETL-Pipeline (`01_datenbereinigung_starschema.py`) wurden Temperatur- und Luftfeuchtigkeitsmessungen über die gemeinsamen Schlüssel (`zeitpunkt` und `lagerraum_key`) zu einer einzigen zentralen Faktentabelle (`Fact_messwerte_final`) zusammengeführt.
+* **Konsolidierung der Faktentabellen (Single Fact Table):** In den Rohdaten lagen die Sensormesswerte ursprünglich in getrennten Einzeldateien vor. Im Rahmen der ETL-Pipeline (`01_datenbereinigung_fuer_dispo.py`) (hier unter src/Python-Dispo/01_datenbereinigung_fuer_dispo.py zu finden) wurden Temperatur- und Luftfeuchtigkeitsmessungen über die gemeinsamen Schlüssel (`zeitpunkt` und `lagerraum_key`) zu einer einzigen zentralen Faktentabelle (`Fact_messwerte_final`) zusammengeführt.
   * *Vorteil:* Vermeidung redundanter Filterpfade und komplexer Tabellen-Joins im Bericht. Alle Kennzahlen (DAX-Measures) greifen eindeutig auf eine gemeinsame Datenbasis zu, was ein sauberes, performantes Star-Schema sicherstellt.
-* **Skript-Ausführung (`01_datenbereinigung_starschema.py`):**
+* **Skript-Ausführung (`01_datenbereinigung_fuer_dispo.py`):**
   * Einlesen der unbereinigten Rohdaten aus dem Eingangsverzeichnis und Überführung in ein standardisiertes Star-Schema-Zielformat (1 Faktentabelle + 6 Dimensionstabellen).
   * Vereinheitlichung der Datums- und Zeitformate auf ISO-Standard (`YYYY-MM-DD` bzw. `YYYY-MM-DD HH:MM:SS`) sowie Erzeugung der Fremdschlüssel (`datum_key`, `stunde_key`, `lagerraum_key`).
   * Standardisierung der Dezimaltrennzeichen (Umwandlung von Komma auf Punkt in den CSV-Quelldateien) für eine fehlerfreie Weiterverarbeitung.
