@@ -1,0 +1,8 @@
+# Cloud-Anbindung: Google Drive / Google Sheets → Power BI
+
+1. **Rohdaten in Google Sheets umwandeln:** Hochgeladene CSV-Dateien im Google-Drive-Ordner `output` als Google-Tabellen-Kopien (Google Sheets) speichern, damit ein direkter CSV-Export über die Google-Sheets-Schnittstelle möglich ist.
+2. **Zugriffsrechte freigeben:** Für jede Google-Tabelle unter *Freigeben → Allgemeiner Zugriff* die Berechtigung von „Eingeschränkt“ auf „Jeder, der über den Link verfügt“ (Rolle: Betrachter) umstellen, um Umleitungen auf HTML-Anmeldeseiten zu verhindern.
+3. **Export-URL für Power BI anpassen:** Die jeweilige Tabellen-ID aus dem Freigabelink extrahieren und in das direkte CSV-Export-Format überführen: `https://docs.google.com/spreadsheets/d/<TABELLEN_ID>/export?format=csv`
+4. **Datenquelle in Power BI verbinden:** In Power BI Desktop über *Daten abrufen → Web* die angepasste Export-URL einfügen und bei der Authentifizierung *Anonym* (auf Ebene `https://docs.google.com/`) auswählen.
+5. **Struktur- & Refresh-Prüfung:** Im Vorschaufenster Trennzeichen (*Komma*), Dateiursprung (*UTF-8*) sowie korrekte Spaltentrennung prüfen und den Datenabruf per *Aktualisieren* auf Reproduzierbarkeit testen.
+6. **Einschränkung (Ordner- vs. Einzeldatei-Abruf):** Ein direkter Import des gesamten Google-Drive-Ordners `output` über den Power BI Web-Connector ist nicht möglich, da Google Drive für Ordner-Links keinen gebündelten CSV-Datenstrom bereitstellt. Jede Tabelle muss einzeln über ihre spezifische Google-Sheets-Export-URL angebunden werden (für einen vollautomatisierten Ordner-Abruf wäre stattdessen eine API-Anbindung über Python oder ein Cloud-Speicher wie Azure Blob Storage bzw. SharePoint erforderlich).
