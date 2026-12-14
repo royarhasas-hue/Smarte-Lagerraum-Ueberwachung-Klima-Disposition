@@ -1,7 +1,7 @@
 # Selbst gehostetes n8n mit Google Drive verbinden und Workflows einrichten
 
 Dokumentation zum Abschlussprojekt (Data-Analyst-Qualifizierung).
-Ziel: Sensordaten aus Home Assistant, Wetterdaten und mehrere Dimensionstabellen mit n8n in Google Drive speichern. Das Sternschema wird anschließend in Power BI aufgebaut.
+Ziel: Sensordaten aus Home Assistant, Wetterdaten und mehrere Dimensionstabellen mit n8n in Google Drive speichern. Das Sternschema wurde anschließend in Power BI umgesetzt, die Dashboards sind erstellt.
 
 ## Inhalt
 
@@ -294,7 +294,7 @@ n8n **immer über `https://<DEINE-DOMAIN>`** öffnen und dort angemeldet sein. E
 
 ## 8. Workflow im Überblick
 
-Alle Schritte laufen in **einem** n8n-Workflow (`Datenexpot + Wetterdatenexport`, Export siehe [Abschnitt 13](#13-workflow-json-im-repository)). Ein Manual Trigger startet sieben parallele Zweige. Jeder Zweig endet mit einem Upload in denselben Google-Drive-Ordner `input`.
+Alle Schritte laufen in **einem** n8n-Workflow (`Datenexport + Wetterdatenexport`, Export siehe [Abschnitt 13](#13-workflow-json-im-repository)). Ein Manual Trigger startet sieben parallele Zweige. Jeder Zweig endet mit einem Upload in denselben Google-Drive-Ordner `input`.
 
 ```
                          +-> Read/Write Files -> Upload            -> Fact_Lagerraum_Messwerte.csv
@@ -455,7 +455,7 @@ Soll-Bereiche für Temperatur und Luftfeuchte je Produktgruppe (Grundlage für d
 | 5 | Holz und Holzprodukte | 15 | 25 | 45 | 65 | 3 | 5 |
 | 6 | Metall- und Maschinenteile | 10 | 30 | 20 | 50 | 3 | 5 |
 
-Offen: Es gibt noch keine Zuordnung, welche Produktgruppe in welchem Lagerraum liegt. Ohne diese Zuordnung lässt sich keine Ampelbewertung je Raum berechnen. Sie muss fachlich festgelegt werden.
+Die Zuordnung, welche Produktgruppe in welchem Lagerraum liegt, ist nicht Teil der n8n-Dateien. Sie ist im Power-BI-Modell festgelegt (siehe Kapitel 12) und Grundlage der Ampelbewertung je Raum.
 
 ### 11.3 dim_datum
 
@@ -502,7 +502,7 @@ Die Tabelle enthält nur die Stufen. Die Bewertungslogik (Vergleich Messwert geg
 
 ## 12. Datenmodell in Power BI
 
-Die CSV-Dateien aus dem Ordner `input` werden in Power BI importiert. Die folgenden Beziehungen sind ein **Vorschlag** auf Basis der Spalten. Sie sind noch nicht in Power BI umgesetzt oder getestet.
+Die CSV-Dateien aus dem Ordner `input` werden in Power BI importiert. Das Datenmodell ist in Power BI umgesetzt, die Dashboards sind erstellt. Die Tabelle zeigt die Beziehungen, wie sie aus den Spalten der CSV-Dateien abgeleitet wurden. Weicht das fertige Modell davon ab, ist die Tabelle entsprechend anzupassen.
 
 | Von (Fakt) | Nach (Dimension) | Hinweis |
 |---|---|---|
@@ -578,5 +578,5 @@ n8n ist mit dieser Konfiguration aus dem Internet erreichbar.
 - [ ] `dim_wetter.csv`: ca. 6.050 Zeilen, Zeitraum 18.03. bis 24.11.2026 (UTC) geprüft
 - [ ] Dimensionen: 4 / 6 / 252 / 24 / 4 Zeilen (Lagerraum, Produktgruppe, Datum, Zeit, Ampelstatus)
 - [ ] Platzhalterwerte in `dim_produktgruppe` und das Schichtmodell in `dim_zeit` fachlich bestätigt oder ersetzt
-- [ ] Zuordnung Produktgruppe zu Lagerraum festgelegt
-- [ ] Beziehungen in Power BI aufgebaut und mit einer Zeilensumme gegengeprüft
+- [x] Zuordnung Produktgruppe zu Lagerraum festgelegt (im Power-BI-Modell)
+- [x] Beziehungen in Power BI aufgebaut, Dashboards erstellt
